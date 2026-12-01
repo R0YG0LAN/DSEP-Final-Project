@@ -11,7 +11,7 @@ Some things to note as you venture down into the unknown below:
   1) Much of this code has been derived from iterative prompting between me and chatGPT (version GPT-6.2)
   2) I will also occasionally pull from the code structures and methods we used throughout the four modules in this course
   3) I have a minimal coding background and will try to validate my own code as much as is practical, but likely I will miss some things, so please keep that in mind as you read on
-3.1) Also note that some of the validation I will do will be with AI tools, ironically, but hopefully it's better than my untrained eyes
+3.1) Also note that some of the validation I will do will be with AI tools, ironically, but hopefully it is better than my untrained eyes
 
 
 ```{r setup, include=FALSE}
@@ -25,13 +25,23 @@ install.packages(c(
   "dbplyr", #Run dplyr operations directly on databases
   "arrow", #Reading and writing Parquet files
   "sf", #Spatial analysis and maritime boundaries
+  "robis", #OBIS API queries
   "robisdb", #Cloud-based access to OBIS
   "rgbif", #Access to GBIF
   "ggplot2", #Data visualization
   "renv" #Reproducible package environment
 ))
 
-#test12
+#load the packages
+library(DBI)
+library(duckdb)
+library(dplyr)
+library(dbplyr)
+library(arrow)
+library(sf)
+library(robisdb)
+library(rgbif)
+library(ggplot2)
 ```
 
 ## R Markdown

@@ -2,3 +2,10 @@
 .Rhistory
 .RData
 .Ruserdata
+data/
+*.duckdb
+*.duckdb.wal
+.Rhistory
+.RData
+.Rproj.user/
+.Renviron
