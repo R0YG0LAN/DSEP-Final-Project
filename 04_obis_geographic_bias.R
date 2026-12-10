@@ -87,3 +87,35 @@ ggsave(
   height = 10,
   dpi = 300
 )
+
+#quantifying terrestrial vs ocean/sea records, as much of iNaturalist data is terrestrial
+obis_shore_summary <- dbGetQuery(con, "
+  SELECT
+    exclusion_reason,
+
+    CASE
+      WHEN shore_distance IS NULL
+        THEN 'Unknown'
+      WHEN shore_distance < -10000
+        THEN '1. Inland >10 km'
+      WHEN shore_distance < -1000
+        THEN '2. Inland 1-10 km'
+      WHEN shore_distance < 0
+        THEN '3. Inland 0-1 km'
+      WHEN shore_distance = 0
+        THEN '4. Coastline'
+      WHEN shore_distance <= 1000
+        THEN '5. Offshore 0-1 km'
+      WHEN shore_distance <= 10000
+        THEN '6. Offshore 1-10 km'
+      WHEN shore_distance <= 100000
+        THEN '7. Offshore 10-100 km'
+      ELSE '8. Offshore >100 km'
+    END AS location_category,
+
+    COUNT(*) AS records
+
+  FROM obis_classified
+  GROUP BY 1, 2
+  ORDER BY 1, 2
+")
