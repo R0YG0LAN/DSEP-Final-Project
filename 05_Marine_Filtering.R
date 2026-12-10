@@ -58,3 +58,99 @@ ocean_test <- dbGetQuery(con, "
       ST_Point(t.longitude, t.latitude)
     )
 ")
+
+#Testing a subset of OBIS data to see if Polygon cropping works
+#Note, do not run this code chunk because it takes too long with duckdb
+#Instead, we will use OBIS flags (e.g., "onland") to filter out terrestrial data first
+system.time({
+  marine_sample <- dbGetQuery(con, "
+    WITH sample_records AS (
+      SELECT
+        obis_id,
+        longitude,
+        latitude,
+        exclusion_reason
+      FROM obis_classified
+      WHERE latitude BETWEEN -90 AND 90
+        AND longitude BETWEEN -180 AND 180
+        AND NOT (latitude = 0 AND longitude = 0)
+      LIMIT 100000
+    )
+
+    SELECT
+      b.*,
+      o.name AS ocean_name
+    FROM sample_records b
+    LEFT JOIN ocean_polygons o
+      ON ST_Intersects(
+        o.geom,
+        ST_Point(b.longitude, b.latitude)
+      )
+  ")
+})
+
+#quantifying terrestrial records
+system.time({
+  obis_land_summary <- dbGetQuery(con, "
+    SELECT
+      exclusion_reason,
+      COUNT(*) AS total_records,
+      COUNT(*) FILTER (
+        WHERE list_contains(flags, 'ON_LAND')
+      ) AS on_land,
+      COUNT(*) FILTER (
+        WHERE NOT list_contains(flags, 'ON_LAND')
+      ) AS not_flagged_on_land,
+      COUNT(*) FILTER (
+        WHERE flags IS NULL
+      ) AS missing_flags
+    FROM obis_classified
+    GROUP BY exclusion_reason
+  ")
+})
+
+#verifying that the "distancefromshore" and "onland" variables have record agreement
+dbGetQuery(con, "
+  SELECT
+    exclusion_reason,
+    COUNT(*) FILTER (
+      WHERE shore_distance IS NOT NULL
+        AND list_contains(flags, 'ON_LAND')
+            <> (shore_distance < 0)
+    ) AS disagreements,
+    COUNT(*) FILTER (
+      WHERE shore_distance IS NULL
+    ) AS missing_shore_distance
+  FROM obis_classified
+  GROUP BY exclusion_reason
+")
+
+#Creating a geographical classification of OBIS records
+dbExecute(con, "
+  CREATE OR REPLACE VIEW obis_geographic AS
+  SELECT *,
+    CASE
+      WHEN latitude IS NULL OR longitude IS NULL
+        THEN 'unknown'
+      WHEN latitude NOT BETWEEN -90 AND 90
+        OR longitude NOT BETWEEN -180 AND 180
+        THEN 'unknown'
+      WHEN latitude = 0 AND longitude = 0
+        THEN 'unknown'
+      WHEN flags IS NULL OR shore_distance IS NULL
+        THEN 'unknown'
+      WHEN list_contains(flags, 'ON_LAND')
+        THEN 'terrestrial'
+      ELSE 'marine'
+    END AS geographic_class
+  FROM obis_classified
+")
+
+#Creating a marine view of OBIS data, including the previously excluded data from prior scripts
+#This way, I can assess the data bias of only marine data
+dbExecute(con, "
+  CREATE OR REPLACE VIEW obis_marine AS
+  SELECT *
+  FROM obis_geographic
+  WHERE geographic_class = 'marine'
+")
