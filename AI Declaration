@@ -1,0 +1,9 @@
+Dear Reader,
+
+An LLM (ChatGPT version 6.2) was used throughout the entire coding process of this project. The initial project idea and the research questions assessed were entirely my own and were not influenced by an LLM. All lines of code are LLM-generated, but most comments are my own. 
+
+By natue of this project, I felt obliged to use an LLM to most efficiently access and sort through over one hundred million bird observations. The tools to do so I had previously been unfamiliar with (except for some experience with cloud optimized geotiffs, which I did not use in this project). Thus, it made sense to use an LLM for the sake of time. Any final methodological decisions to exclude data were made by me. Often the LLM suggested what to remove, but I did not take its suggestions at face value. Further, I always made sure whether the data removal was excessive or insufficient (I would inspect the amount of and quality of data that was removed, as well as seeing if it had any spatial or temporal bias).
+
+During analysis, I asked R for code, but I iteratively re-prompted it until my results were visually clear and the aesthetics made sense to me. Additionally, I validated the outputs of the markdown file (particularly the maps, and specifically the projections) when they didn't make sense. 
+
+CO2 Footprint: I am aware of the non-marginal emissions associated with the compute I used during this project. As I heavily relied on a more advanced LLM (albeit on its lightest mode) for many hours of work, I can only assume I indirectly used significant electricty. I do see the irony in working on a project that has indirect applications to climate impacts on avian biodiversity, while worsening climate change contributing emissions myself. I do not have a moral justification for this, as I was frankly only serving myself by doing this project. 
